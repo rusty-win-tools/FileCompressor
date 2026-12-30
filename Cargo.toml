@@ -1,0 +1,28 @@
+[package]
+name = "filecompressor"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata.rusty]
+app = "FileCompressor"
+
+[dependencies]
+pulse_ui = { path = "ui" }
+anyhow = "1"
+flate2 = "1.1"
+rfd = "0.15"
+sha2 = "0.10"
+tar = { version = "0.4", default-features = false }
+tempfile = "3"
+time = "0.3"
+unicode-normalization = "0.1"
+windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
+
+[build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+opt-level = 2
+strip = true

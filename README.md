@@ -1,0 +1,69 @@
+<p align="center"><img src="docs/images/banner.svg" width="100%" alt="Rusty File Compressor: Create and verify compressed archives"></p>
+<h1 align="center"><img src="docs/images/icon.svg" width="40" height="40" align="middle" alt=""> Rusty File Compressor</h1>
+<p align="center"><a href="#windows-downloads">Install</a> &middot; <a href="#make-an-archive">Make an archive</a> &middot; <a href="#build-and-test">Build</a> &middot; <a href="https://github.com/rusty-win-tools/FileCompressor/blob/main/docs/images/icon.ico?raw=true">Windows icon</a></p>
+
+Create a ZIP or TAR.GZ from several files and folders, preview the exact archive paths, and see how much space you saved. The app reads back and verifies every entry before saving. It never deletes your originals or replaces an existing archive.
+
+## Windows downloads
+
+Sign in to GitHub with access to this repository. Check **Settings > System > About > System type** if you're unsure which file to use.
+
+| Your PC | Installer | Portable |
+| --- | --- | --- |
+| Intel or AMD (x64) | [Install x64](https://github.com/rusty-win-tools/FileCompressor/releases/latest/download/FileCompressor-windows-x64.msi) | [x64 ZIP](https://github.com/rusty-win-tools/FileCompressor/releases/latest/download/FileCompressor-windows-x64.zip) |
+| Windows on Arm (ARM64) | [Install ARM64](https://github.com/rusty-win-tools/FileCompressor/releases/latest/download/FileCompressor-windows-arm64.msi) | [ARM64 ZIP](https://github.com/rusty-win-tools/FileCompressor/releases/latest/download/FileCompressor-windows-arm64.zip) |
+
+- **Installer:** Close the app before updating. Run the MSI, then open **Rusty File Compressor** from Start. It installs for your account only. Uninstall in **Settings > Apps** without removing your data or portable copies.
+- **Portable:** Extract the ZIP to a folder and run `FileCompressor.exe`. No setup is required.
+
+The [latest release](https://github.com/rusty-win-tools/FileCompressor/releases/latest) includes standalone executables and checksums.
+To check a download, compare its `Get-FileHash` result in PowerShell with the entry for that filename in `SHA256SUMS.txt`.
+
+No administrator privileges, account or separate compression utility are needed.
+
+Use Windows 10 or 11 with a working graphics driver. The app needs read access to the sources and enough space for the complete archive in the destination folder.
+
+## Make an archive
+
+1. Drop files and folders on the window or choose **Add files** (`Ctrl+O`) and **Add folders** (`Ctrl+Shift+O`). **Remove** and **Clear** only change the selection.
+2. Choose **Keep folders** to keep each selected name at the root, including subfolders and empty folders. **Files only** flattens the files into one level and omits folders. Select **Preview** (`Ctrl+F`) to search the archive paths. Hover to check a source, or select a row to copy the archive path.
+3. Choose **ZIP** for broad compatibility, or **TAR.GZ** for a single compressed stream. Level 1 favors speed, 6 is balanced, and 9 favors size. Media and already-compressed files can grow.
+4. Choose a destination **outside** all selected folders and enter a new name. The format extension is added automatically. Choose **Create archive** (`Ctrl+Enter` on Create). Use `Esc` to cancel. Work runs in the background; closing the app requests cancellation and waits for cleanup.
+5. After verification, compare the original and archived sizes and select **Show in Explorer**. `Ctrl+R` refreshes the preview after changes; `Ctrl+B` toggles the sidebar.
+
+## Safety and limitations
+
+- File processing is offline. No telemetry, cloud service, or source history. The shared UI keeps appearance and a session lock under `%LOCALAPPDATA%\Rusty\FileCompressor`. The app does not control Windows or third-party sync software; choose local, trusted folders.
+- Hidden files are included. Overlapping selections, case-insensitive or Unicode-normalized name collisions, unsafe Windows names, non-Unicode names, UNC/device paths, symbolic links, junctions and other reparse points (including some cloud placeholders) stop the operation. Choose regular local copies or a smaller selection. Close writers to locked files.
+- The preview is rescanned before packing. Changes to paths, sizes or modification times can require a refresh. This is not a point-in-time filesystem snapshot. Leave sources and the destination undisturbed while it runs.
+- A working `.rusty-*.part` file is created beside the destination. The app checks names, types, sizes and SHA-256 digests by decompressing the output, then publishes it without overwriting. Cancellation or failure normally removes the working file. A system crash can leave a partial file. Disk operations already in progress may take time to stop.
+- Limits: 2,048 selected roots; 100,000 visited items, including folders; 64 levels; archive paths up to 2,048 UTF-8 bytes; a 32 MiB budget for source and archive names. Long paths and ZIP64 support vary by extractor.
+- Creation only. **Not encrypted** and not a Windows system backup. Archives store ordinary file contents and basic modification times, not permissions, links or alternate streams. ZIP timestamps use UTC wall time with DOS precision and range; extractors may show different local times.
+
+## Build and test
+
+Install stable Rust for the Windows MSVC toolchain, Visual Studio C++ Build Tools and the Windows SDK (including the resource compiler). Add the matching Rust target and MSVC libraries for a cross-build. From this directory in PowerShell:
+
+```powershell
+cargo fmt --all --check
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
+.\release.ps1
+# Or target a specific architecture:
+.\release.ps1 -Architecture arm64
+```
+
+The release script produces a static-CRT executable and a portable ZIP under `dist`. Cross-compiled tests must also be run on the target architecture. Tests use synthetic local files and never contact a service.
+
+### Build the Windows installer
+
+From the repository root in PowerShell 7.3 or later, with the .NET 8 SDK or newer:
+
+```powershell
+.\release.ps1 -Architecture x64
+.\installer\build.ps1 -Architecture x64
+```
+
+Use `arm64` in both commands for Windows on Arm. The installer script restores WiX 5.0.2
+in a temporary folder and checks the packaged executable against the ZIP before writing
+the MSI to `dist`.
