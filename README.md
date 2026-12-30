@@ -40,6 +40,25 @@ Use Windows 10 or 11 with a working graphics driver. The app needs read access t
 - Limits: 2,048 selected roots; 100,000 visited items, including folders; 64 levels; archive paths up to 2,048 UTF-8 bytes; a 32 MiB budget for source and archive names. Long paths and ZIP64 support vary by extractor.
 - Creation only. **Not encrypted** and not a Windows system backup. Archives store ordinary file contents and basic modification times, not permissions, links or alternate streams. ZIP timestamps use UTC wall time with DOS precision and range; extractors may show different local times.
 
+## Worksets and offline guide
+
+Open **Worksets** from the sidebar or press **Ctrl+Alt+J**. Search page names,
+saved worksets and the built-in guide. Press Enter to open the first matching page.
+Choose **Build**, add pages in the order you use them, rearrange the steps and
+save a named workset. Reopen it under **Saved** and choose a step to go there.
+Press **Ctrl+Alt+J** again to pick up at the next step. A step changes the view;
+it never automatically runs a command. Up to 24 worksets are stored locally in
+`worksets.txt` alongside appearance settings.
+
+To reuse inputs, drop them into the app first. **Attach last drop** adds up to
+64 local paths to a draft. Saving records the paths in plain text, not the files
+or unsaved changes. Review the list and use **Open inputs in this view** to send
+it through the normal drop handler. Existing format and item limits still apply.
+Removing a workset never removes source files.
+
+From Hub or a shortcut, `FileCompressor.exe --handoff "C:\Example\input"` routes local
+paths through the same import flow at startup. Use supported input types only.
+
 ## Build and test
 
 Install stable Rust for the Windows MSVC toolchain, Visual Studio C++ Build Tools and the Windows SDK (including the resource compiler). Add the matching Rust target and MSVC libraries for a cross-build. From this directory in PowerShell:
