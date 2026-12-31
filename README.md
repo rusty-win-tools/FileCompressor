@@ -61,6 +61,23 @@ Removing a workset never removes source files.
 From Hub or a shortcut, `FileCompressor.exe --handoff "C:\Example\input"` routes local
 paths through the same import flow at startup. Use supported input types only.
 
+## WinUI 3 preview
+
+The optional WinUI 3 interface uses a local Rust engine. It stores its own settings
+and Worksets under `%LOCALAPPDATA%\Rusty\FileCompressor.WinUI`. The release downloads
+still use the original interface; some features and shortcuts differ.
+
+From the repository root, with the .NET 10 SDK, Windows App Runtime 2, stable Rust
+for MSVC, Visual C++ tools and the Windows SDK:
+
+```powershell
+dotnet build .\winui\RustyFileCompressor.csproj -c Release -r win-x64
+cargo test --locked --release --manifest-path .\winui\engine\Cargo.toml
+```
+
+Open `RustyFileCompressor.exe` in the build output. Keep `rusty-filecompressor-engine.exe` and
+the other output files beside it. Press **Ctrl+Alt+J** for Worksets and help.
+
 ## Build and test
 
 Install stable Rust for the Windows MSVC toolchain, Visual Studio C++ Build Tools and the Windows SDK (including the resource compiler). Add the matching Rust target and MSVC libraries for a cross-build. From this directory in PowerShell:
