@@ -47,6 +47,13 @@ Use Windows 10 or 11 with a working graphics driver. The app needs read access t
 - Limits: 2,048 selected roots; 100,000 visited items, including folders; 64 levels; archive paths up to 2,048 UTF-8 bytes; a 32 MiB budget for source and archive names. Long paths and ZIP64 support vary by extractor.
 - Creation only. **Not encrypted** and not a Windows system backup. Archives store ordinary file contents and basic modification times, not permissions, links or alternate streams. ZIP timestamps use UTC wall time with DOS precision and range; extractors may show different local times.
 
+## App updates
+
+**App updates > Check for updates** compares this copy with the latest stable release on GitHub.
+Turn on **Check automatically** for daily checks while the app is open and an in-app notice for each new version.
+Checks are optional and off by default. They request only this app's public release address, never upload
+your files or install anything. Check preferences and results are saved locally.
+
 ## Worksets and offline guide
 
 Open **Worksets** from the sidebar or press **Ctrl+Alt+J**. Search page names,
