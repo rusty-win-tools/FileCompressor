@@ -1,5 +1,10 @@
 <p align="center"><img src="docs/images/banner.svg" width="100%" alt="Rusty File Compressor: Create and verify compressed archives"></p>
 <h1 align="center"><img src="docs/images/icon.svg" width="40" height="40" align="middle" alt=""> Rusty File Compressor</h1>
+<p align="center">
+  <a href="https://github.com/rusty-win-tools/FileCompressor/actions/workflows/windows.yml"><img src="https://github.com/rusty-win-tools/FileCompressor/actions/workflows/windows.yml/badge.svg?branch=main" alt="Windows CI and release"></a>
+  <a href="https://github.com/rusty-win-tools/FileCompressor/actions/workflows/security.yml"><img src="https://github.com/rusty-win-tools/FileCompressor/actions/workflows/security.yml/badge.svg?branch=main" alt="Repository security"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 <p align="center"><a href="#windows-downloads">Install</a> &middot; <a href="#make-an-archive">Make an archive</a> &middot; <a href="#build-and-test">Build</a> &middot; <a href="https://github.com/rusty-win-tools/FileCompressor/blob/main/docs/images/icon.ico?raw=true">Windows icon</a></p>
 
 Create a ZIP or TAR.GZ from several files and folders, preview the exact archive paths, and see how much space you saved. The app reads back and verifies every entry before saving. It never deletes your originals or replaces an existing archive.
@@ -14,12 +19,12 @@ Choose the download that matches **Settings > System > About > System type**. No
 | Windows on Arm (ARM64) | [Install ARM64](https://github.com/rusty-win-tools/FileCompressor/releases/latest/download/FileCompressor-windows-arm64.msi) | [ARM64 ZIP](https://github.com/rusty-win-tools/FileCompressor/releases/latest/download/FileCompressor-windows-arm64.zip) |
 
 - **Installer:** Close the app before updating. Run the MSI, then open **Rusty File Compressor** from Start. It installs for your account only. Uninstall in **Settings > Apps** without removing your data or portable copies.
-- **Portable:** Extract the ZIP to a folder and run `FileCompressor.exe`. No setup is required.
+- **Portable:** Extract the **entire ZIP** into a new folder and run `FileCompressor.exe`. Keep `rusty-filecompressor-engine.exe`, the runtime, resources and subfolders together.
 
-The [latest release](https://github.com/rusty-win-tools/FileCompressor/releases/latest) includes standalone executables and checksums.
-To verify an MSI, ZIP or EXE, open PowerShell in your download folder and run
-`Get-FileHash .\FileCompressor-windows-x64.msi -Algorithm SHA256`, replacing the filename with yours.
-Compare the hash with the entry for that filename in `SHA256SUMS.txt` from the same release.
+Both formats contain the WinUI 3 app, its local Rust engine, .NET and the Windows App SDK.
+`FileCompressor.exe` alone is not a portable copy. To check the download in PowerShell, run
+`Get-FileHash .\FileCompressor-windows-x64.msi -Algorithm SHA256`, replacing the filename with your MSI or ZIP.
+Compare the hash with the entry in [SHA256SUMS.txt](https://github.com/rusty-win-tools/FileCompressor/releases/latest/download/SHA256SUMS.txt) from the same release.
 
 No administrator privileges, account or separate compression utility are needed.
 
@@ -35,7 +40,7 @@ Use Windows 10 or 11 with a working graphics driver. The app needs read access t
 
 ## Safety and limitations
 
-- File processing is offline. No telemetry, cloud service, or source history. The shared UI keeps appearance and a session lock under `%LOCALAPPDATA%\Rusty\FileCompressor`. The app does not control Windows or third-party sync software; choose local, trusted folders.
+- File processing is offline. No telemetry, cloud service, or source history. The shared UI keeps appearance and a session lock under `%LOCALAPPDATA%\Rusty\FileCompressor.WinUI`. The app does not control Windows or third-party sync software; choose local, trusted folders.
 - Hidden files are included. Overlapping selections, case-insensitive or Unicode-normalized name collisions, unsafe Windows names, non-Unicode names, UNC/device paths, symbolic links, junctions and other reparse points (including some cloud placeholders) stop the operation. Choose regular local copies or a smaller selection. Close writers to locked files.
 - The preview is rescanned before packing. Changes to paths, sizes or modification times can require a refresh. This is not a point-in-time filesystem snapshot. Leave sources and the destination undisturbed while it runs.
 - A working `.rusty-*.part` file is created beside the destination. The app checks names, types, sizes and SHA-256 digests by decompressing the output, then publishes it without overwriting. Cancellation or failure normally removes the working file. A system crash can leave a partial file. Disk operations already in progress may take time to stop.
@@ -61,22 +66,27 @@ Removing a workset never removes source files.
 From Hub or a shortcut, `FileCompressor.exe --handoff "C:\Example\input"` routes local
 paths through the same import flow at startup. Use supported input types only.
 
-## WinUI 3 preview
+## WinUI 3 and local builds
 
-The optional WinUI 3 interface uses a local Rust engine. It stores its own settings
-and Worksets under `%LOCALAPPDATA%\Rusty\FileCompressor.WinUI`. The release downloads
-still use the original interface; some features and shortcuts differ.
+The Windows downloads use WinUI 3 and a local Rust engine. Settings and
+Worksets live in `%LOCALAPPDATA%\Rusty\FileCompressor.WinUI`, separate from the classic app.
 
-From the repository root, with the .NET 10 SDK, Windows App Runtime 2, stable Rust
+For a framework-dependent build, use the .NET 10 SDK, Windows App Runtime 2, stable Rust
 for MSVC, Visual C++ tools and the Windows SDK:
 
 ```powershell
-dotnet build .\winui\RustyFileCompressor.csproj -c Release -r win-x64
+dotnet build .\winui\RustyFileCompressor.csproj -c Release -r win-x64 -p:Platform=x64
 cargo test --locked --release --manifest-path .\winui\engine\Cargo.toml
 ```
 
-Open `RustyFileCompressor.exe` in the build output. Keep `rusty-filecompressor-engine.exe` and
+Open `FileCompressor.exe` in the build output. Keep `rusty-filecompressor-engine.exe` and
 the other output files beside it. Press **Ctrl+Alt+J** for Worksets and help.
+
+For a self-contained build, run `.\release.ps1` from the repository root.
+It checks the Rust engine, publishes the WinUI project and verifies the ZIP
+under `dist`. The root Cargo project also contains the classic interface.
+GitHub Actions builds x64 and ARM64, checks the installers against the ZIPs,
+and publishes both formats and checksums only for the PR merge at the tip of `main`.
 
 ## Build and test
 
@@ -91,11 +101,11 @@ cargo clippy --locked --all-targets -- -D warnings
 .\release.ps1 -Architecture arm64
 ```
 
-The release script produces a static-CRT executable and a portable ZIP under `dist`. Cross-compiled tests must also be run on the target architecture. Tests use synthetic local files and never contact a service.
+The release script produces the self-contained WinUI ZIP under `dist`. Cross-compiled tests must also be run on the target architecture. Tests use synthetic local files and never contact a service.
 
 ### Build the Windows installer
 
-From the repository root in PowerShell 7.3 or later, with the .NET 8 SDK or newer:
+From the repository root in PowerShell 7.3 or later, with the .NET 10 SDK:
 
 ```powershell
 .\release.ps1 -Architecture x64
@@ -103,5 +113,5 @@ From the repository root in PowerShell 7.3 or later, with the .NET 8 SDK or newe
 ```
 
 Use `arm64` in both commands for Windows on Arm. The installer script restores WiX 5.0.2
-in a temporary folder and checks the packaged executable against the ZIP before writing
+in a temporary folder and checks every installed file against the ZIP before writing
 the MSI to `dist`.
